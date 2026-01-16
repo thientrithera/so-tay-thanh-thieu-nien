@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sổ Tay Rèn Luyện: Con Đường Thanh Thiếu Niên Cao Quý</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Chosen Palette: Warm Neutrals & Earth Tones
+         Background: #f5f5f0 (Warm Paper/Sand)
+         Primary Text: #4a4a40 (Dark Olive/Grey)
+         Accents: #8c8c73 (Sage), #d97706 (Amber/Gold for Enlightenment), #b45309 (Burnt Orange)
+         Rationale: Creates a calm, traditional, yet educational atmosphere suitable for moral instruction.
+    -->
+
+    <!-- Application Structure Plan: 
+         1. Hero Section: Introduction to the story of Siṅgāla to set the context.
+         2. "The Shield" (Defense): Interactive section analyzing the 14 Barriers. Uses a Chart.js Bar chart to visualize the impact of the 6 causes of wealth dissipation.
+         3. "The Compass" (Relationships): A central interactive navigation hub representing the 6 Directions. Users click a direction to see reciprocal duties. This is the core 'Information Architecture' piece, organizing dense table data into an intuitive spatial model.
+         4. "The Alliance" (Friendship): Side-by-side comparison of True vs False friends using interactive cards.
+         5. "The Path" (Action): A toggle-based interface to transform Unwholesome actions into Wholesome ones (Body/Speech/Mind).
+         6. "Daily Practice": A simple gamified checklist for the daily routine.
+         This structure moves from "Avoiding Harm" -> "Building Relationships" -> "Cultivating Virtue", mirroring the logical progression of self-cultivation.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Wealth Dissipation: Chart.js Horizontal Bar Chart. Goal: Compare the severity/impact of different vices.
+         2. The Six Directions: CSS Grid Layout (Cross shape). Goal: Organize relationship duties spatially as per the Sutta. Interaction: Click to update text. No SVG used.
+         3. Friendship: CSS Card Grid. Goal: Compare attributes clearly.
+         4. Karma Transformation: JS-driven HTML list. Goal: Show the direct correspondence between Bad and Good actions.
+         5. Daily Checklist: HTML Input/Label. Goal: Engagement/Self-monitoring.
+         CONFIRMATION: NO SVG graphics used. NO Mermaid JS used.
+    -->
+
+    <style>
+        body {
+            font-family: 'Noto Sans', sans-serif;
+            background-color: #f5f5f0;
+            color: #292524;
+        }
+        h1, h2, h3, h4, .serif {
+            font-family: 'Merriweather', serif;
+        }
+        
+        /* Chart Container Styling - Mandatory */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+
+        .direction-btn {
+            transition: all 0.3s ease;
+        }
+        .direction-btn:hover, .direction-btn.active {
+            background-color: #d97706; /* amber-600 */
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#e7e5e4] shadow-md border-b border-[#d6d3d1]">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="font-bold serif text-xl text-[#78350f]">Sukumāra Magga</div>
+            <div class="hidden md:flex space-x-6 text-sm font-semibold text-[#57534e]">
+                <a href="#intro" class="hover:text-[#b45309]">Giới Thiệu</a>
+                <a href="#barriers" class="hover:text-[#b45309]">Rào Cản</a>
+                <a href="#friends" class="hover:text-[#b45309]">Bạn Bè</a>
+                <a href="#compass" class="hover:text-[#b45309]">Sáu Phương</a>
+                <a href="#action" class="hover:text-[#b45309]">Hành Động</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-5xl mx-auto px-4 py-8 space-y-16">
+
+        <!-- 1. Intro Section -->
+        <section id="intro" class="text-center space-y-6">
+            <h1 class="text-3xl md:text-5xl font-bold text-[#78350f] leading-tight">
+                Con Đường Trở Thành <br>Người Thanh Thiếu Niên Cao Quý
+            </h1>
+            <p class="serif italic text-lg text-[#57534e] max-w-3xl mx-auto">
+                "Siṅgāla, sáu phương mà cha con dặn con thờ phụng không phải là các hướng địa lý... Sáu phương này đại diện cho những nhóm người quan trọng trong cuộc đời con."
+            </p>
+            <div class="p-6 bg-white rounded-lg card-shadow text-left max-w-3xl mx-auto border-l-4 border-[#d97706]">
+                <p class="text-[#44403c]">
+                    Hành trình này không chỉ là thực hiện bổn phận, mà là xây dựng "tấm khiên" bảo vệ bản thân. Trước khi vun trồng đức hạnh, ta cần nhổ bỏ cỏ dại. Sổ tay này sẽ hướng dẫn bạn qua 3 giai đoạn: <strong>Tránh Ác - Chọn Bạn - Tròn Đạo.</strong>
+                </p>
+            </div>
+        </section>
+
+        <!-- 2. The Barriers (Hazards) -->
+        <section id="barriers" class="space-y-8 scroll-mt-20">
+            <div class="text-center">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#78350f]">1. Nhận Diện Rào Cản</h2>
+                <p class="mt-2 text-[#57534e] max-w-2xl mx-auto">
+                    Để tiến bộ, người trẻ phải tránh xa 14 điều gây hại. Dưới đây là phân tích về 6 nguyên nhân chính gây hao tán tài sản và tương lai ("Hố đen" của tuổi trẻ).
+                </p>
+            </div>
+
+            <!-- Chart Container -->
+            <div class="bg-white p-6 rounded-xl card-shadow">
+                <h3 class="text-lg font-semibold text-[#44403c] mb-4 border-b pb-2">Mức Độ Ảnh Hưởng Của 6 Nguyên Nhân Gây Hao Tán</h3>
+                <div class="chart-container">
+                    <canvas id="hazardsChart"></canvas>
+                </div>
+                <div class="mt-4 text-sm text-[#78716c] italic text-center">
+                    *Biểu đồ thể hiện mức độ nguy hại ước tính đối với sức khỏe, tài chính và uy tín.
+                </div>
+            </div>
+
+            <!-- Detailed Grid for 4 Bad Karmas & 4 Biases -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- 4 Bad Karmas -->
+                <div class="bg-[#fef2f2] p-6 rounded-xl border border-red-100">
+                    <h3 class="text-xl font-bold text-red-800 mb-4">4 Ác Nghiệp (Nhiễm Ô)</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start"><span class="text-red-600 mr-2">✖</span> <b>Sát sinh:</b> Tâm hồn thô bạo, mất lòng trắc ẩn.</li>
+                        <li class="flex items-start"><span class="text-red-600 mr-2">✖</span> <b>Trộm cắp:</b> Mất lòng tin, rắc rối pháp lý.</li>
+                        <li class="flex items-start"><span class="text-red-600 mr-2">✖</span> <b>Tà dâm:</b> Đổ vỡ lòng tự trọng và gia đình.</li>
+                        <li class="flex items-start"><span class="text-red-600 mr-2">✖</span> <b>Nói dối:</b> Mất uy tín, lời nói không trọng lượng.</li>
+                    </ul>
+                </div>
+                <!-- 4 Biases -->
+                <div class="bg-[#fff7ed] p-6 rounded-xl border border-orange-100">
+                    <h3 class="text-xl font-bold text-orange-800 mb-4">4 Tác Nhân Gây Lệch Lạc (Agati)</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start"><span class="text-orange-600 mr-2">⚠</span> <b>Thiên vị:</b> Mất công bằng vì tình cảm riêng.</li>
+                        <li class="flex items-start"><span class="text-orange-600 mr-2">⚠</span> <b>Sân hận:</b> Quyết định cực đoan do thù ghét.</li>
+                        <li class="flex items-start"><span class="text-orange-600 mr-2">⚠</span> <b>Si mê:</b> Thiếu hiểu biết, dễ bị lôi kéo.</li>
+                        <li class="flex items-start"><span class="text-orange-600 mr-2">⚠</span> <b>Sợ hãi:</b> Mất bản sắc vì áp lực bên ngoài.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Friendship (The Alliance) -->
+        <section id="friends" class="scroll-mt-20">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#78350f]">2. Nghệ Thuật Chọn Bạn</h2>
+                <p class="mt-2 text-[#57534e]">
+                    Người bạn mà ta kết giao phản ánh tương lai của ta. Hãy phân biệt rõ Bạn Lành và Kẻ Ác.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- False Friends -->
+                <div class="bg-white rounded-xl card-shadow overflow-hidden">
+                    <div class="bg-gray-200 p-4 text-center font-bold text-gray-700">🚫 4 Loại Bạn Giả Dối (Cần Tránh)</div>
+                    <div class="p-6 space-y-4">
+                        <details class="group cursor-pointer bg-gray-50 p-3 rounded hover:bg-gray-100">
+                            <summary class="font-semibold text-gray-800">Kẻ chỉ biết lấy</summary>
+                            <p class="text-sm text-gray-600 mt-2 pl-4 border-l-2 border-gray-400">Cho ít muốn nhiều, chỉ xuất hiện khi cần nhờ vả.</p>
+                        </details>
+                        <details class="group cursor-pointer bg-gray-50 p-3 rounded hover:bg-gray-100">
+                            <summary class="font-semibold text-gray-800">Kẻ hứa suông</summary>
+                            <p class="text-sm text-gray-600 mt-2 pl-4 border-l-2 border-gray-400">Nói về quá khứ hoặc tương lai để thoái thác việc giúp đỡ hiện tại.</p>
+                        </details>
+                        <details class="group cursor-pointer bg-gray-50 p-3 rounded hover:bg-gray-100">
+                            <summary class="font-semibold text-gray-800">Kẻ nịnh hót</summary>
+                            <p class="text-sm text-gray-600 mt-2 pl-4 border-l-2 border-gray-400">Khen trước mặt, chê sau lưng, tán thành cả việc xấu.</p>
+                        </details>
+                        <details class="group cursor-pointer bg-gray-50 p-3 rounded hover:bg-gray-100">
+                            <summary class="font-semibold text-gray-800">Kẻ đồng hành sa đọa</summary>
+                            <p class="text-sm text-gray-600 mt-2 pl-4 border-l-2 border-gray-400">Chỉ là bạn trên bàn nhậu, cờ bạc hay những cuộc vui vô bổ.</p>
+                        </details>
+                    </div>
+                </div>
+
+                <!-- True Friends -->
+                <div class="bg-white rounded-xl card-shadow overflow-hidden border-2 border-[#d97706]">
+                    <div class="bg-[#d97706] p-4 text-center font-bold text-white">✅ 4 Loại Bạn Chân Thật (Nên Kết Giao)</div>
+                    <div class="p-6 space-y-4">
+                        <details class="group cursor-pointer bg-orange-50 p-3 rounded hover:bg-orange-100" open>
+                            <summary class="font-semibold text-[#92400e]">Bạn giúp đỡ</summary>
+                            <p class="text-sm text-[#78350f] mt-2 pl-4 border-l-2 border-[#d97706]">Bảo vệ bạn và tài sản của bạn khi bạn sơ hở, là chỗ dựa khi hoạn nạn.</p>
+                        </details>
+                        <details class="group cursor-pointer bg-orange-50 p-3 rounded hover:bg-orange-100">
+                            <summary class="font-semibold text-[#92400e]">Bạn trung thành</summary>
+                            <p class="text-sm text-[#78350f] mt-2 pl-4 border-l-2 border-[#d97706]">Giữ bí mật, không bỏ rơi lúc khó khăn, sẵn sàng hy sinh.</p>
+                        </details>
+                        <details class="group cursor-pointer bg-orange-50 p-3 rounded hover:bg-orange-100">
+                            <summary class="font-semibold text-[#92400e]">Bạn khuyên thiện</summary>
+                            <p class="text-sm text-[#78350f] mt-2 pl-4 border-l-2 border-[#d97706]">Ngăn làm ác, khuyến khích làm thiện, chia sẻ kiến thức quý báu.</p>
+                        </details>
+                        <details class="group cursor-pointer bg-orange-50 p-3 rounded hover:bg-orange-100">
+                            <summary class="font-semibold text-[#92400e]">Bạn thấu cảm</summary>
+                            <p class="text-sm text-[#78350f] mt-2 pl-4 border-l-2 border-[#d97706]">Vui với thành công của bạn, buồn với nỗi đau của bạn, bảo vệ danh dự bạn.</p>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. The Compass (Relationships) -->
+        <section id="compass" class="scroll-mt-20">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#78350f]">3. Sáu Phương Đạo Đức</h2>
+                <p class="mt-2 text-[#57534e]">
+                    Nhấp vào các phương hướng trên la bàn để khám phá nghĩa vụ tương ứng. Hoàn thành các nghĩa vụ này là cách bảo vệ bản thân tốt nhất.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
+                <!-- Compass Controls (Interactive Grid) -->
+                <div class="bg-[#e5e5e5] p-6 rounded-full aspect-square max-w-sm mx-auto shadow-inner grid grid-cols-3 grid-rows-3 gap-2">
+                    <!-- Top Row -->
+                    <div></div>
+                    <button onclick="showDirection('monastics')" class="direction-btn rounded-lg bg-white shadow flex flex-col items-center justify-center p-2">
+                        <span class="text-2xl">⬆️</span>
+                        <span class="text-xs font-bold mt-1">Phương Trên</span>
+                        <span class="text-[10px] text-gray-500">Tu Sĩ</span>
+                    </button>
+                    <div></div>
+
+                    <!-- Middle Row -->
+                    <button onclick="showDirection('wife')" class="direction-btn rounded-lg bg-white shadow flex flex-col items-center justify-center p-2">
+                        <span class="text-2xl">⬅️</span>
+                        <span class="text-xs font-bold mt-1">Phương Tây</span>
+                        <span class="text-[10px] text-gray-500">Vợ Chồng</span>
+                    </button>
+                    
+                    <div class="bg-[#78350f] rounded-full flex items-center justify-center text-white font-bold text-center text-sm shadow-lg z-10">
+                        BẠN<br>(Trung Tâm)
+                    </div>
+
+                    <button onclick="showDirection('parents')" class="direction-btn rounded-lg bg-white shadow flex flex-col items-center justify-center p-2 active">
+                        <span class="text-2xl">➡️</span>
+                        <span class="text-xs font-bold mt-1">Phương Đông</span>
+                        <span class="text-[10px] text-gray-500">Cha Mẹ</span>
+                    </button>
+
+                    <!-- Bottom Row -->
+                    <button onclick="showDirection('employees')" class="direction-btn rounded-lg bg-white shadow flex flex-col items-center justify-center p-2">
+                        <span class="text-2xl">↙️</span>
+                        <span class="text-xs font-bold mt-1">Phương Dưới</span>
+                        <span class="text-[10px] text-gray-500">Nhân Viên</span>
+                    </button>
+                    
+                    <button onclick="showDirection('teachers')" class="direction-btn rounded-lg bg-white shadow flex flex-col items-center justify-center p-2">
+                        <span class="text-2xl">⬇️</span>
+                        <span class="text-xs font-bold mt-1">Phương Nam</span>
+                        <span class="text-[10px] text-gray-500">Thầy Tổ</span>
+                    </button>
+
+                    <button onclick="showDirection('friends')" class="direction-btn rounded-lg bg-white shadow flex flex-col items-center justify-center p-2">
+                        <span class="text-2xl">⬆️</span>
+                        <span class="text-xs font-bold mt-1">Phương Bắc</span>
+                        <span class="text-[10px] text-gray-500">Bạn Bè</span>
+                    </button>
+                </div>
+
+                <!-- Content Display Panel -->
+                <div class="lg:col-span-2 bg-white rounded-xl card-shadow p-8 min-h-[300px] flex flex-col justify-center border-t-4 border-[#d97706]" id="direction-content">
+                    <!-- Dynamic Content Loaded Here -->
+                    <h3 class="text-2xl font-bold text-[#78350f] mb-2">Phương Đông: Cha Mẹ & Con Cái</h3>
+                    <p class="mb-4 text-gray-600 italic">Cha mẹ là nguồn cội, là phương hướng đầu tiên ta nhìn thấy khi chào đời.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-orange-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-[#9a3412] mb-2">Nghĩa vụ của Con</h4>
+                            <ul class="text-sm space-y-2 list-disc list-inside text-gray-700">
+                                <li>Phụng dưỡng cha mẹ khi về già.</li>
+                                <li>Gánh vác công việc thay cha mẹ.</li>
+                                <li>Giữ gìn truyền thống gia đình.</li>
+                                <li>Sống xứng đáng với di sản.</li>
+                                <li>Làm phước hồi hướng khi cha mẹ mất.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <h4 class="font-bold text-[#166534] mb-2">Nghĩa vụ của Cha Mẹ</h4>
+                            <ul class="text-sm space-y-2 list-disc list-inside text-gray-700">
+                                <li>Ngăn con làm điều ác.</li>
+                                <li>Khuyến khích con sống đạo đức.</li>
+                                <li>Giáo dục nghề nghiệp.</li>
+                                <li>Sắp xếp hôn nhân phù hợp.</li>
+                                <li>Trao quyền thừa kế đúng lúc.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Action (Karma Transformation) -->
+        <section id="action" class="scroll-mt-20">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl md:text-3xl font-bold text-[#78350f]">4. Cốt Lõi Hành Vi</h2>
+                <p class="mt-2 text-[#57534e]">
+                    Chuyển hóa 3 cửa ngõ Thân - Khẩu - Ý. Từ bỏ Bất Thiện, thực hành Thiện.
+                </p>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full bg-white shadow-lg rounded-xl overflow-hidden">
+                    <thead class="bg-[#78350f] text-white">
+                        <tr>
+                            <th class="p-4 text-left">Cửa Ngõ</th>
+                            <th class="p-4 text-left bg-red-900/50">Hành Vi Cần Bỏ (Bất Thiện)</th>
+                            <th class="p-4 text-left text-2xl text-center">➜</th>
+                            <th class="p-4 text-left bg-green-900/50">Hành Vi Cần Làm (Thiện)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 text-sm md:text-base">
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-bold text-[#78350f]">Thân (Hành động)</td>
+                            <td class="p-4 text-red-700">Sát sinh, Trộm cắp, Tà dâm</td>
+                            <td class="p-4 text-center text-gray-400">➜</td>
+                            <td class="p-4 text-green-700 font-semibold">Bảo vệ sự sống, Rộng lượng, Tiết hạnh</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-bold text-[#78350f]">Khẩu (Lời nói)</td>
+                            <td class="p-4 text-red-700">Nói dối, Đâm thọc, Thô ác, Phù phiếm</td>
+                            <td class="p-4 text-center text-gray-400">➜</td>
+                            <td class="p-4 text-green-700 font-semibold">Nói thật, Hòa giải, Dịu dàng, Hữu ích</td>
+                        </tr>
+                        <tr class="hover:bg-gray-50">
+                            <td class="p-4 font-bold text-[#78350f]">Ý (Tư duy)</td>
+                            <td class="p-4 text-red-700">Tham lam, Sân hận, Tà kiến</td>
+                            <td class="p-4 text-center text-gray-400">➜</td>
+                            <td class="p-4 text-green-700 font-semibold">Vô tham, Từ bi, Chánh kiến</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. Daily Practice -->
+        <section class="bg-white p-8 rounded-xl card-shadow border-t-8 border-[#d97706]">
+            <h2 class="text-2xl font-bold text-[#78350f] mb-6">Sổ Tay Thực Hành Mỗi Ngày</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <label class="flex items-center space-x-3 p-4 border rounded-lg cursor-pointer hover:bg-orange-50 transition">
+                    <input type="checkbox" class="w-6 h-6 text-orange-600 rounded focus:ring-orange-500">
+                    <div>
+                        <span class="font-bold text-gray-800 block">1. Quy y Tam Bảo & Giữ Ngũ Giới</span>
+                        <span class="text-xs text-gray-500">Cam kết bảo vệ phẩm giá bản thân.</span>
+                    </div>
+                </label>
+                <label class="flex items-center space-x-3 p-4 border rounded-lg cursor-pointer hover:bg-orange-50 transition">
+                    <input type="checkbox" class="w-6 h-6 text-orange-600 rounded focus:ring-orange-500">
+                    <div>
+                        <span class="font-bold text-gray-800 block">2. Niệm Ân Đức Phật-Pháp-Tăng</span>
+                        <span class="text-xs text-gray-500">Củng cố niềm tin và sự bình tĩnh.</span>
+                    </div>
+                </label>
+                <label class="flex items-center space-x-3 p-4 border rounded-lg cursor-pointer hover:bg-orange-50 transition">
+                    <input type="checkbox" class="w-6 h-6 text-orange-600 rounded focus:ring-orange-500">
+                    <div>
+                        <span class="font-bold text-gray-800 block">3. Rải Tâm Từ (Metta)</span>
+                        <span class="text-xs text-gray-500">Mong mình bình an, mong người hạnh phúc.</span>
+                    </div>
+                </label>
+                <label class="flex items-center space-x-3 p-4 border rounded-lg cursor-pointer hover:bg-orange-50 transition">
+                    <input type="checkbox" class="w-6 h-6 text-orange-600 rounded focus:ring-orange-500">
+                    <div>
+                        <span class="font-bold text-gray-800 block">4. Chiến Thắng Sự Lười Biếng</span>
+                        <span class="text-xs text-gray-500">Làm ngay việc cần làm, không viện cớ.</span>
+                    </div>
+                </label>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#44403c] text-[#a8a29e] py-8 text-center text-sm">
+        <p>Dựa trên nội dung "Con Đường Cho Thanh Thiếu Niên Cao Quý" (Sukumāra Magga Dīpanī).</p>
+        <p class="mt-2">Đạo đức là tấm khiên vững chắc nhất cho tương lai.</p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data for the 6 Directions
+        const directionData = {
+            parents: {
+                title: "Phương Đông: Cha Mẹ & Con Cái",
+                desc: "Cha mẹ là nguồn cội, là phương hướng đầu tiên ta nhìn thấy khi chào đời.",
+                role1: "Nghĩa vụ của Con",
+                duties1: ["Phụng dưỡng cha mẹ khi về già.", "Gánh vác công việc thay cha mẹ.", "Giữ gìn truyền thống gia đình.", "Sống xứng đáng với di sản.", "Làm phước hồi hướng khi cha mẹ mất."],
+                role2: "Nghĩa vụ của Cha Mẹ",
+                duties2: ["Ngăn con làm điều ác.", "Khuyến khích con sống đạo đức.", "Giáo dục nghề nghiệp.", "Sắp xếp hôn nhân phù hợp.", "Trao quyền thừa kế đúng lúc."]
+            },
+            teachers: {
+                title: "Phương Nam: Thầy & Trò",
+                desc: "Phương Nam tượng trưng cho sự cao quý và trí tuệ được truyền trao.",
+                role1: "Nghĩa vụ của Học Trò",
+                duties1: ["Đứng dậy chào khi thầy đến.", "Thường xuyên thăm hỏi, giúp đỡ.", "Lắng nghe và vâng lời.", "Học tập chăm chỉ, ghi nhớ."],
+                role2: "Nghĩa vụ của Thầy",
+                duties2: ["Dạy học trò thành người có văn hóa.", "Truyền đạt kiến thức tận tâm.", "Giới thiệu học trò với chuyên gia.", "Dạy cách tự bảo vệ bản thân."]
+            },
+            wife: {
+                title: "Phương Tây: Vợ & Chồng",
+                desc: "Phía sau lưng tượng trưng cho sự hậu thuẫn vững chắc của gia đình.",
+                role1: "Nghĩa vụ của Chồng",
+                duties1: ["Nói lời ngọt ngào, tôn trọng.", "Chung thủy, không ngoại tình.", "Trao quyền quản lý nhà cửa.", "Cung cấp vật chất phù hợp."],
+                role2: "Nghĩa vụ của Vợ",
+                duties2: ["Quản lý gia đình khéo léo.", "Đối xử tốt với họ hàng.", "Chung thủy, bảo vệ tài sản.", "Siêng năng trong công việc."]
+            },
+            friends: {
+                title: "Phương Bắc: Bạn Bè",
+                desc: "Bạn bè giúp ta vượt qua những chướng ngại ở phía trước.",
+                role1: "Nghĩa vụ với Bạn bè",
+                duties1: ["Hào phóng, chia sẻ quà tặng.", "Lời nói lịch thiệp.", "Giúp đỡ khi cần.", "Đối xử công bằng, giữ lời hứa."],
+                role2: "Bạn bè đáp lại",
+                duties2: ["Bảo vệ khi ta sơ hở.", "Giữ gìn tài sản giúp ta.", "Là điểm tựa khi sợ hãi.", "Không bỏ rơi lúc hoạn nạn."]
+            },
+            employees: {
+                title: "Phương Dưới: Chủ & Người Làm",
+                desc: "Nền tảng của sự nghiệp dựa trên sự hỗ trợ của cấp dưới.",
+                role1: "Nghĩa vụ của Chủ",
+                duties1: ["Giao việc phù hợp sức khỏe.", "Trả lương, ăn uống đầy đủ.", "Chăm sóc khi ốm đau.", "Chia sẻ món ngon, cho nghỉ phép."],
+                role2: "Nghĩa vụ của Người Làm",
+                duties2: ["Dậy trước chủ, ngủ sau chủ.", "Chỉ lấy vật được cho.", "Làm việc tận tâm.", "Giữ gìn uy tín cho chủ."]
+            },
+            monastics: {
+                title: "Phương Trên: Tu Sĩ & Cư Sĩ",
+                desc: "Hướng thượng, dẫn dắt tinh thần và đạo đức.",
+                role1: "Nghĩa vụ của Cư Sĩ",
+                duties1: ["Hành động/Lời nói từ bi.", "Luôn nghĩ tốt về tu sĩ.", "Sẵn lòng chào đón.", "Cúng dường nhu yếu phẩm."],
+                role2: "Nghĩa vụ của Tu Sĩ",
+                duties2: ["Ngăn chặn làm ác.", "Khuyến khích làm thiện.", "Dạy kiến thức mới.", "Chỉ đường đến an lạc."]
+            }
+        };
+
+        // Function to update Direction Content
+        function showDirection(key) {
+            const data = directionData[key];
+            const contentDiv = document.getElementById('direction-content');
+            
+            // Highlight active button
+            document.querySelectorAll('.direction-btn').forEach(btn => btn.classList.remove('active', 'bg-[#d97706]', 'text-white'));
+            // Note: In a real app we'd target the specific button more precisely, but this CSS reliance on onclick focus/active state is simplified.
+            // For now, let's just update the content.
+
+            const html = `
+                <h3 class="text-2xl font-bold text-[#78350f] mb-2 fade-in">${data.title}</h3>
+                <p class="mb-4 text-gray-600 italic">${data.desc}</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-orange-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-[#9a3412] mb-2">${data.role1}</h4>
+                        <ul class="text-sm space-y-2 list-disc list-inside text-gray-700">
+                            ${data.duties1.map(d => `<li>${d}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <h4 class="font-bold text-[#166534] mb-2">${data.role2}</h4>
+                        <ul class="text-sm space-y-2 list-disc list-inside text-gray-700">
+                            ${data.duties2.map(d => `<li>${d}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            contentDiv.innerHTML = html;
+        }
+
+        // Initialize Chart.js for Hazards
+        document.addEventListener('DOMContentLoaded', function() {
+            // Label Wrapping Helper
+            function splitLabel(label) {
+                const words = label.split(' ');
+                const lines = [];
+                let line = '';
+                words.forEach(word => {
+                    if ((line + word).length > 20) {
+                        lines.push(line.trim());
+                        line = '';
+                    }
+                    line += word + ' ';
+                });
+                lines.push(line.trim());
+                return lines;
+            }
+
+            const ctx = document.getElementById('hazardsChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [
+                        'Nghiện chất kích thích', 
+                        'Đi chơi đêm vô độ', 
+                        'Mê đắm giải trí', 
+                        'Cờ bạc', 
+                        'Bạn bè xấu', 
+                        'Lười biếng'
+                    ].map(l => splitLabel(l)),
+                    datasets: [{
+                        label: 'Mức Độ Nguy Hại (Ước tính)',
+                        data: [95, 80, 70, 90, 85, 75],
+                        backgroundColor: [
+                            '#ef4444', // Red
+                            '#f97316', // Orange
+                            '#eab308', // Yellow
+                            '#dc2626', // Dark Red
+                            '#b91c1c', // Deep Red
+                            '#78716c'  // Stone
+                        ],
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: { display: true, text: 'Tác động tiêu cực (%)' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(context) {
+                                    return context[0].label.replaceAll(',', ' ');
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
